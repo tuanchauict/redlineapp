@@ -18,10 +18,12 @@ test('a document can be asked for its text as of an older version, and says whic
   const doc = async (q = ''): Promise<any> => (await fetch(`${base}/api/doc${q}`)).json();
   try {
     await doc();
-    for (const t of texts.slice(1)) {
+    // Each save is a version once the watcher has seen it, which on a busy machine is not 700 ms.
+    for (const [n, t] of texts.slice(1).entries()) {
       fs.writeFileSync(file, t);
-      await new Promise((r) => setTimeout(r, 700));
-      await doc();
+      for (let i = 0; i < 150 && (await doc()).history.length < n + 2; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+      }
     }
     const d = await doc();
     assert.strictEqual(d.to, null, 'no second end unless asked');
