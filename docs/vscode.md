@@ -74,14 +74,15 @@ git tag ext-v0.0.2 && git push origin ext-v0.0.2
 The token is the repository secret `VSCE_PAT`: an Azure DevOps token with scope Marketplace >
 Manage and "All accessible organizations", used by the publish step alone. It expires (the first
 one on 2027-11-19) and publishing then fails with a 401; make a new one and replace the secret.
-It is published as a **pre-release** while the extension is alpha (`--pre-release` on both
-`package` and `publish`, which must agree), so the editor offers it only to those who opt in; drop
-the flag from `vscode.yml` to make it the default.
+It is published as a regular release from 1.0.0 (no `--pre-release` on `package` or `publish`, which
+must agree). The 0.0.x versions were pre-releases, and the Marketplace keeps the two on separate
+tracks, so the first release needed a number past them.
 
 The display name has to be unique, and not merely close to another extension's: "Redline" was
 taken and "Redline Markdown Preview" was refused as too like "Offline Markdown Preview", so it is
-"Redline: spot what an AI agent edited in your docs". Nothing was uploaded under 0.0.1 or 0.0.2
-(the name was refused each time), so 0.0.3 is the first version. The Marketplace refuses a version
+"Redline - a Markdown preview that shows what changed" (it was "Redline: spot what an AI agent
+edited in your docs" until 1.0.0). Nothing was uploaded under 0.0.1 or 0.0.2 (the name was refused
+each time), so 0.0.3 is the first version. The Marketplace refuses a version
 it already has, so a failed publish after the upload needs a new number.
 
 ## Not there, and not verified

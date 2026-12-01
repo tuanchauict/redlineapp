@@ -1,8 +1,8 @@
 {
   "name": "redline-preview",
-  "displayName": "Redline: spot what an AI agent edited in your docs",
-  "description": "A Markdown preview that marks what changed since you last read it, with History and Contents.",
-  "version": "0.0.6",
+  "displayName": "Redline - a Markdown preview that shows what changed",
+  "description": "A Markdown preview that marks what changed since you last read it, with History, Contents and a diff between any two versions. Made for docs an AI agent keeps editing.",
+  "version": "1.0.0",
   "publisher": "tuanchauict",
   "license": "MIT",
   "icon": "icon.png",

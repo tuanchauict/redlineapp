@@ -287,8 +287,16 @@ test('the extension can be published: a publisher, an icon that ships, and a wor
   // `v*` would match `vscode-v1` and cut a Mac release; the extension's tag must not start with v.
   assert.match(code, /tags: \['ext-v\*'\]/);
   assert.match(code, /vsce package/);
-  assert.match(code, /vsce publish --pre-release[^\n]*--packagePath/, 'an alpha is a pre-release');
-  assert.match(code, /vsce package --pre-release/, 'packaged the same way it is published');
+  assert.match(code, /vsce publish --no-dependencies --packagePath/, 'published as a release');
+  assert.doesNotMatch(code, /--pre-release/, 'neither packaged nor published as a pre-release');
+  // The Marketplace page is the README; its images must be absolute, because the page is not the repo.
+  const readme = read('vscode/README.md');
+  const images = [...readme.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map((m) => m[1]);
+  assert.ok(images.length >= 3, 'the listing has screenshots');
+  for (const url of images) {
+    assert.match(url, /^https:\/\/raw\.githubusercontent\.com\/tuanchauict\/redlineapp\/main\/docs\/images\//);
+    assert.ok(fs.existsSync(path.join(ROOT, url.split('/main/')[1])), `${url} is a file in the repo`);
+  }
   assert.strictEqual(code.match(/secrets\./g)?.length, 1, 'one use of one secret');
   assert.match(code, /if: startsWith\(github\.ref, 'refs\/tags\/ext-v'\)\n\s+env:\n\s+VSCE_PAT/);
   assert.match(code, /GITHUB_REF_NAME#ext-v/, 'the tag is checked against the manifest');
