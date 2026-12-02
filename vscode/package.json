@@ -2,7 +2,7 @@
   "name": "redline-preview",
   "displayName": "Redline - a Markdown preview that shows what changed",
   "description": "A Markdown preview that marks what changed since you last read it, with History, Contents and a diff between any two versions. Made for docs an AI agent keeps editing.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "publisher": "tuanchauict",
   "license": "MIT",
   "icon": "icon.png",
