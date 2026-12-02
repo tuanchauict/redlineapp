@@ -26,7 +26,7 @@ interface PrefMessage {
 }
 
 export interface PanelDeps {
-  panel: Pick<vscode.WebviewPanel, 'webview' | 'title' | 'onDidDispose'>;
+  panel: Pick<vscode.WebviewPanel, 'webview' | 'title' | 'onDidDispose' | 'onDidChangeViewState'>;
   reader: Pick<Reader, 'retain' | 'release'>;
   session: Session;
   /** The staged `index.html` and where the page's directory is served from. */
@@ -130,6 +130,13 @@ export async function attachPanel(deps: PanelDeps, path: string): Promise<Panel>
     reader.release(id);
   };
   panel.onDidDispose(dispose);
+  // Told when the panel comes back to the front. The preview opens in the file's own pane, so it
+  // is hidden behind the file's tab as often as it is shown, and a webview that was hidden may
+  // have missed what the reader said meanwhile; the page asks again rather than trusting it
+  // heard everything.
+  panel.onDidChangeViewState((e) => {
+    if (e.webviewPanel.visible) void panel.webview.postMessage({ t: 'visible' });
+  });
 
   return {
     get path() {

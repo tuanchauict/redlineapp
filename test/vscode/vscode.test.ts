@@ -81,6 +81,7 @@ function fakePanel() {
   const posted: any[] = [];
   const heard: ((m: any) => void)[] = [];
   const gone: (() => void)[] = [];
+  const shown: ((e: any) => void)[] = [];
   const panel: any = {
     title: '',
     webview: {
@@ -90,6 +91,7 @@ function fakePanel() {
       onDidReceiveMessage: (fn: (m: any) => void) => (heard.push(fn), { dispose: () => void heard.splice(heard.indexOf(fn), 1) }),
     },
     onDidDispose: (fn: () => void) => (gone.push(fn), { dispose() {} }),
+    onDidChangeViewState: (fn: (e: any) => void) => (shown.push(fn), { dispose() {} }),
   };
   let n = 0;
   const call = async (m: string, ...a: unknown[]) => {
@@ -105,7 +107,7 @@ function fakePanel() {
     }
     throw new Error(`no answer to ${m}`);
   };
-  return { panel, posted, heard, call, close: () => gone.forEach((f) => f()), say: (m: any) => heard.forEach((h) => h(m)) };
+  return { panel, posted, heard, shown, call, close: () => gone.forEach((f) => f()), say: (m: any) => heard.forEach((h) => h(m)) };
 }
 
 const memoryPrefs = (): PrefsStore & { store: Record<string, string> } => {
@@ -346,4 +348,46 @@ test('opening a file that already has a preview brings that one forward', () => 
   assert.match(extension, /createWebviewPanel\([\s\S]*?ViewColumn\.Active/, 'in the pane the file is in');
   assert.doesNotMatch(extension, /ViewColumn\.Beside/, 'not beside it');
   assert.match(extension, /shown\.delete\(attached\)/, 'and a closed panel is forgotten');
+});
+
+test('a panel hears the file change, before and after a link is followed', async () => {
+  const dir = path.join(tmp, 'live');
+  fs.mkdirSync(dir, { recursive: true });
+  const a = path.join(dir, 'a.md');
+  const b = path.join(dir, 'b.md');
+  fs.writeFileSync(a, '# A\n\none\n');
+  fs.writeFileSync(b, '# B\n\none\n');
+  const reader = await createReader({ platform: createVscodePlatform(fake, bits), pollMs: 100 });
+  const session = createSession(reader);
+  const one = fakePanel();
+  await attachPanel(
+    { panel: one.panel, reader, session, page: { html: pageHtml, base: 'x' }, prefs: memoryPrefs(), dark: () => false },
+    a,
+  );
+  // Coming back to the front is said to the page, which reads the document again; hidden, nothing.
+  one.shown.forEach((f) => f({ webviewPanel: { visible: false } }));
+  assert.ok(!one.posted.some((m) => m.t === 'visible'), 'hidden says nothing');
+  one.shown.forEach((f) => f({ webviewPanel: { visible: true } }));
+  assert.deepStrictEqual(one.posted.at(-1), { t: 'visible' });
+  const host = read('src/hosts/vscode/host.js');
+  assert.match(host, /t === 'visible'\) dispatchEvent\(new Event\('redline:visible'\)\)/);
+  assert.match(read('public/app/vm/core.ts'), /addEventListener\('redline:visible'/);
+
+  await one.call('watch', null);
+  const heard = () => one.posted.filter((m) => m.t === 'ev' && m.e.type === 'change').length;
+  const until = async (n: number) => {
+    for (let i = 0; i < 100 && heard() < n; i++) await new Promise((r) => setTimeout(r, 50));
+  };
+  fs.writeFileSync(a, '# A\n\ntwo\n');
+  await until(1);
+  assert.strictEqual(heard(), 1, 'a save is heard');
+  assert.match((await one.call('doc', null, '')).text, /two/, 'and the document is the new one');
+  assert.ok((await one.call('doc', null, '')).history.length >= 2, 'with its version in History');
+
+  await one.call('open', null, b);
+  await one.call('watch', null);
+  fs.writeFileSync(b, '# B\n\ntwo\n');
+  await until(2);
+  assert.strictEqual(heard(), 2, 'a save in the file a link led to is heard too');
+  reader.closeAll();
 });

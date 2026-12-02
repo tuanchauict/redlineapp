@@ -38,6 +38,10 @@ The fourth shell on the one reader ([architecture](architecture.md)): the reader
   `{ t: 'scheme' }`, so *System* in Settings follows the editor.
 - **The policy** is `core/csp.ts`'s with the editor's `cspSource` in place of `'self'` and
   `connect-src 'none'`: the page never talks to anything but the extension host (`html.ts`).
+- **A hidden panel catches up.** The preview shares its file's pane, so it is behind that tab
+  as often as it is shown. When the panel is brought back (`onDidChangeViewState`), the extension
+  posts `{ t: 'visible' }`, `host.js` turns it into a `redline:visible` event, and the page reads
+  the document again, in case it missed a change while hidden.
 - **A restart** brings each panel back: `host.js` keeps the file in the webview's state and the
   serializer reopens it.
 

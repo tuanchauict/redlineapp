@@ -344,6 +344,13 @@ export function stopWatch() {
   unwatch = null;
 }
 
+// The VS Code panel is hidden behind its file's tab, and a hidden webview can miss a change the
+// reader announced; coming back to the front reads the file again, which costs one request and
+// costs nothing on screen when nothing moved (`paint` reuses what is the same).
+addEventListener('redline:visible', () => {
+  if (state.data) load({ keepScroll: true });
+});
+
 // Staying connected is the backend's problem — what a dropped watch means, and
 // whether one can drop at all, is a thing only it knows. Here there is just
 // what each event does to the screen.
