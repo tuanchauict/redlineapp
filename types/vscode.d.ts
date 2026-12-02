@@ -91,6 +91,7 @@ declare module 'vscode' {
     title: string;
     reveal(viewColumn?: ViewColumn, preserveFocus?: boolean): void;
     onDidDispose: Event<void>;
+    onDidChangeViewState: Event<{ readonly webviewPanel: WebviewPanel }>;
   }
   export interface WebviewPanelSerializer {
     deserializeWebviewPanel(panel: WebviewPanel, state: any): Thenable<void>;

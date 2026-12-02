@@ -69,6 +69,10 @@ document.documentElement.classList.add('vscode');
       dispatchEvent: () => true,
     };
   };
+  // The panel came to the front: the page reads the document again (`vm/core.ts`).
+  addEventListener('message', (e) => {
+    if (e.data?.t === 'visible') dispatchEvent(new Event('redline:visible'));
+  });
   addEventListener('message', (e) => {
     if (e.data?.t !== 'scheme' || !!e.data.dark === dark) return;
     dark = !!e.data.dark;
