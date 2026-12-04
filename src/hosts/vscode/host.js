@@ -32,6 +32,15 @@ document.documentElement.classList.add('vscode');
   const path = meta('redline-path');
   if (path) api.setState({ path });
 
+  // What goes wrong in the page is invisible from outside the webview; the extension host writes
+  // it to Output > Redline.
+  const report = (m) => api.postMessage({ t: 'log', m });
+  addEventListener('error', (e) => report(`error: ${e.message} at ${e.filename}:${e.lineno}`));
+  addEventListener('unhandledrejection', (e) =>
+    report(`rejected: ${e.reason?.stack ?? e.reason?.message ?? e.reason}`),
+  );
+  report('page loaded');
+
   let seed = {};
   try {
     seed = JSON.parse(meta('redline-prefs') || '{}');

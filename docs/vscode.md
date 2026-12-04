@@ -45,6 +45,10 @@ The fourth shell on the one reader ([architecture](architecture.md)): the reader
 - **A restart** brings each panel back: `host.js` keeps the file in the webview's state and the
   serializer reopens it.
 
+- **A trace.** A webview cannot be looked into from outside, so the extension host writes what it
+  sent to the page and heard from it, and the page's own uncaught errors (`host.js` posts them as
+  `{ t: 'log' }`), to **Output > Redline**. A preview that is stale or blank is read there first.
+
 ## The page in the panel
 
 `host.js` puts a `vscode` class on the root, and `styles.css` keys on it. The editor's tab already

@@ -116,6 +116,11 @@ declare module 'vscode' {
     readonly globalState: Memento;
   }
 
+  export interface LogOutputChannel extends Disposable {
+    info(message: string): void;
+    error(message: string): void;
+  }
+
   export namespace workspace {
     const fs: FileSystem;
     function createFileSystemWatcher(pattern: RelativePattern): FileSystemWatcher;
@@ -134,6 +139,7 @@ declare module 'vscode' {
       viewType: string,
       serializer: WebviewPanelSerializer,
     ): Disposable;
+    function createOutputChannel(name: string, options: { log: true }): LogOutputChannel;
     function showErrorMessage(message: string): Thenable<string | undefined>;
     function showInformationMessage(message: string): Thenable<string | undefined>;
   }

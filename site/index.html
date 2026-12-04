@@ -116,7 +116,7 @@
         <div class="hero-glow" aria-hidden="true"></div>
 
         <div class="hero-copy">
-          <p class="eyebrow"><span class="dot"></span> An open-source markdown reader for macOS</p>
+          <p class="eyebrow"><span class="dot"></span> An open-source markdown reader</p>
           <h1>A markdown reader<br />with a memory.</h1>
           <p class="lede">
             Redline renders the markdown on your disk the way you want it rendered. And because it
@@ -126,27 +126,12 @@
           </p>
 
           <div class="cta">
-            <button
-              class="copy"
-              type="button"
-              data-copy="brew install --cask tuanchauict/tap/redline"
-            >
-              <code><span class="prompt">$</span> brew install --cask tuanchauict/tap/redline</code>
-              <span class="copy-state" aria-hidden="true">
-                <svg class="i-copy" viewBox="0 0 16 16" width="14" height="14">
-                  <rect x="5.5" y="5.5" width="8" height="8" rx="1.5" />
-                  <path d="M10.5 2.5H3a.5.5 0 0 0-.5.5v7.5" />
-                </svg>
-                <svg class="i-done" viewBox="0 0 16 16" width="14" height="14">
-                  <path d="M3 8.5 6.5 12 13 4.5" />
-                </svg>
-              </span>
-              <span class="sr" id="copy-live" role="status"></span>
-            </button>
-            <a class="btn btn-solid" href="#get">Get it</a>
-            <a class="btn btn-ghost" href="https://app.redline.iamtuna.org/"
-              >Try it in the browser <span class="beta">Beta</span></a
-            >
+            <a class="btn btn-solid" href="#get">
+              <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+                <path d="M8 2.5v10M4.5 9 8 12.5 11.5 9" />
+              </svg>
+              Get Redline
+            </a>
           </div>
 
           <p class="fineprint">
@@ -727,7 +712,7 @@
       <section class="band get" id="get">
         <header class="band-head reveal">
           <h2>Get it.</h2>
-          <p>One app, and nothing else to install — or nothing at all, in a browser.</p>
+          <p>One app, and nothing else to install — or nothing at all, in a browser. Or in your editor.</p>
         </header>
 
         <div class="installs">
@@ -761,13 +746,13 @@
             <p class="install-sub">macOS 11+ · Apple silicon and Intel in one app</p>
             <a
               class="btn btn-solid btn-dl"
-              href="https://github.com/tuanchauict/redlineapp/releases/download/v0.6.0/Redline-0.6.0-universal.dmg"
+              href="https://github.com/tuanchauict/redlineapp/releases/download/v0.9.1/Redline-0.9.1-universal.dmg"
               download
             >
               <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
                 <path d="M8 1.5v9M4.5 7 8 10.5 11.5 7M2.5 13.5h11" />
               </svg>
-              Download Redline <span class="dl-ver">0.6.0</span>
+              Download Redline <span class="dl-ver">0.9.1</span>
             </a>
             <p class="aside">
               Drag it to Applications. Signed and notarized, so it opens on the first
@@ -787,6 +772,24 @@
             <p class="aside">
               The same reader and the same history, kept in your browser. It reads the file you
               give it and never writes to it.
+            </p>
+          </article>
+
+          <article class="install reveal">
+            <h3>Or in VS Code</h3>
+            <p class="install-sub">A Markdown preview with change marks · History · Contents</p>
+            <a
+              class="btn btn-ghost btn-dl"
+              href="https://marketplace.visualstudio.com/items?itemName=tuanchauict.redline-preview"
+            >
+              <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true">
+                <path d="M6.5 3.5h-3v9h9v-3M9 2.5h4.5V7M13.5 2.5 7.5 8.5" />
+              </svg>
+              Get the extension
+            </a>
+            <p class="aside">
+              Marks the paragraphs that moved since you last read the file, right in the editor.
+              It shares its history with the app and never writes next to your file.
             </p>
           </article>
         </div>
