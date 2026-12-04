@@ -326,18 +326,17 @@ test('the landing page parses, is wired up, and deploys what it builds', async (
   assert.ok(!/npm (install|start|run)/.test(siteHtml), 'and offers no install from a checkout');
 
   // The web app is the way in with nothing to install, so it is offered where the
-  // download is -- the nav, the hero and the get section -- and at its own origin,
+  // download is -- the nav and the get section; the hero has one button, to the latter -- and at its own origin,
   // the one webapp.yml deploys to, not a path of this page's.
   assert.ok(
-    (siteHtml.match(/href="https:\/\/app\.redline\.iamtuna\.org\/"/g) ?? []).length >= 3,
-    'the web app is linked from the nav, the hero and the get section',
+    (siteHtml.match(/href="https:\/\/app\.redline\.iamtuna\.org\/"/g) ?? []).length >= 2,
+    'the web app is linked from the nav and the get section',
   );
   // It is a beta while it lacks what the Mac app has (docs/web-app.md, What is
-  // off), and each of those doors says so -- the nav's and the hero's on the link
-  // itself, the card's on its heading.
+  // off), and each of those doors says so -- the nav's on the link itself, the
+  // card's on its heading.
   const beta = '<span class="beta">Beta</span>';
   assert.match(siteHtml, new RegExp(`iamtuna\\.org/">Web app ${beta}</a>`), 'the nav says beta');
-  assert.ok(siteHtml.includes(`Try it in the browser ${beta}</a`), 'and the hero');
   assert.ok(siteHtml.includes(`in a browser ${beta}</h3>`), 'and the get card');
   assert.match(siteCss, /\.beta \{/, 'and the mark is drawn');
   // A box under the get cards said the snapshots live under ~/.redline, which
@@ -359,7 +358,7 @@ test('the landing page parses, is wired up, and deploys what it builds', async (
   assert.match(siteCss, /\.install \{[^}]*grid-template-columns: minmax\(0, 1fr\)/,
     'a get card is as wide as its column, not as its longest line');
   const cards = siteHtml.match(/<article class="install reveal">[\s\S]*?<\/article>/g) ?? [];
-  assert.strictEqual(cards.length, 3, 'there are three ways to get it');
+  assert.strictEqual(cards.length, 4, 'there are four ways to get it');
   for (const card of cards) {
     const body = card
       .replace(/^<article[^>]*>|<\/article>$/g, '')

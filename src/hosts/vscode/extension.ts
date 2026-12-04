@@ -30,6 +30,10 @@ export async function activateWith(
   context: vscode.ExtensionContext,
   node: NodeBits,
 ): Promise<void> {
+  // The webview cannot be looked into from outside, so what crosses to it, and what it reports
+  // going wrong, is written here: Output > Redline.
+  const channel = vscode.window.createOutputChannel('Redline', { log: true });
+  context.subscriptions.push(channel);
   const platform = createVscodePlatform(vscode, node);
   const reader = await createReader({ platform });
   const session = createSession(reader);
@@ -67,6 +71,7 @@ export async function activateWith(
           page: { html: await pageHtml(), base: panel.webview.asWebviewUri(pageRoot).toString() },
           prefs,
           dark: isDark,
+          log: (line) => channel.info(line),
         },
         path,
       );
@@ -78,6 +83,7 @@ export async function activateWith(
       });
     } catch (err) {
       // Nothing was retained, and the panel has nothing in it: it goes, and the reason is said.
+      channel.error(`attach failed: ${(err as Error).stack ?? err}`);
       panel.dispose();
       void vscode.window.showErrorMessage(`Redline: ${(err as Error).message}`);
     }
@@ -117,6 +123,7 @@ export async function activateWith(
     // After a restart the editor hands each panel back with what `host.js` stored in its state.
     vscode.window.registerWebviewPanelSerializer(VIEW_TYPE, {
       async deserializeWebviewPanel(panel, state: { path?: string } | undefined) {
+        channel.info(`restore ${JSON.stringify(state ?? null)}`);
         if (!state?.path) {
           panel.dispose();
           return;

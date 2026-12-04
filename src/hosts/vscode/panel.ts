@@ -25,6 +25,12 @@ interface PrefMessage {
   v: string | null;
 }
 
+/** What `host.js` posts for an error the page hit, which the extension host writes to its log. */
+interface LogMessage {
+  t: 'log';
+  m: string;
+}
+
 export interface PanelDeps {
   panel: Pick<vscode.WebviewPanel, 'webview' | 'title' | 'onDidDispose' | 'onDidChangeViewState'>;
   reader: Pick<Reader, 'retain' | 'release'>;
@@ -35,6 +41,8 @@ export interface PanelDeps {
   dark: () => boolean;
   /** The panel's title for a file; the file's name, unless the extension says otherwise. */
   title?: (path: string) => string;
+  /** Where a trace of the conversation goes: the one place a webview's trouble can be read. */
+  log?: (line: string) => void;
 }
 
 export interface Panel {
@@ -83,10 +91,12 @@ function pinned(
 export async function attachPanel(deps: PanelDeps, path: string): Promise<Panel> {
   const { panel, reader, session, page, prefs } = deps;
   const title = deps.title ?? nameOf;
+  const log = deps.log ?? (() => {});
   let id = await reader.retain(path);
   let current = path;
   let closed = false;
 
+  log(`attach ${path}`);
   panel.title = title(path);
   panel.webview.html = webviewHtml({
     html: page.html,
@@ -107,9 +117,18 @@ export async function attachPanel(deps: PanelDeps, path: string): Promise<Panel>
         panel.title = title(to.path);
       },
     ),
-    post: (msg) => void panel.webview.postMessage(msg),
+    post: (msg) => {
+      // Every answer and event, by kind: a page that never hears one is the whole of "stale".
+      log(`-> ${msg.t}${msg.t === 'ev' ? ` ${msg.e.type}` : ''}`);
+      void panel.webview.postMessage(msg);
+    },
     onMessage(handler) {
-      const sub = panel.webview.onDidReceiveMessage((msg: PageMessage | PrefMessage) => {
+      const sub = panel.webview.onDidReceiveMessage((msg: PageMessage | PrefMessage | LogMessage) => {
+        if (msg?.t === 'log') {
+          log(`page: ${String(msg.m).slice(0, 500)}`);
+          return;
+        }
+        log(`<- ${msg?.t}${msg?.t === 'call' ? ` ${msg.m}` : ''}`);
         // The page's preference writes are not the reader's business, and are answered here.
         if (msg?.t === 'pref') {
           if (typeof msg.k === 'string' && (msg.v === null || typeof msg.v === 'string')) {
@@ -135,6 +154,7 @@ export async function attachPanel(deps: PanelDeps, path: string): Promise<Panel>
   // have missed what the reader said meanwhile; the page asks again rather than trusting it
   // heard everything.
   panel.onDidChangeViewState((e) => {
+    log(`view state: visible=${e.webviewPanel.visible}`);
     if (e.webviewPanel.visible) void panel.webview.postMessage({ t: 'visible' });
   });
 

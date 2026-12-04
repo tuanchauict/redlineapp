@@ -92,6 +92,9 @@ html {
   /* The nav is fixed, so an anchor jump has to clear it. */
   scroll-padding-top: 84px;
   -webkit-text-size-adjust: 100%;
+  /* `body` alone does not stop it: on a phone anything wider than the screen widens the
+     layout viewport, and the fixed nav stays the screen's width over a wider page. */
+  overflow-x: clip;
 }
 
 body {
@@ -517,11 +520,19 @@ h1 {
   align-items: flex-start;
   padding: 15px 16px;
   line-height: 1.85;
-  background: var(--bg-2);
 }
 
 .copy.block code {
   flex: 1;
+}
+
+/* `.band code` is the inline-code chip. Inside the button it put a tinted chip on a tinted
+   button, which reads as a greyed-out, disabled control; the button is the chip here. */
+.band .copy code {
+  padding: 0;
+  border-radius: 0;
+  background: none;
+  font-size: inherit;
 }
 
 .copy-state {
@@ -1748,8 +1759,15 @@ kbd {
 
 .installs {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  /* Two by two: four cards in `auto-fit` columns of 300px made three and an orphan. */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
+}
+
+@media (max-width: 760px) {
+  .installs {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 
 /* Each card is a subgrid of four of the row's tracks -- title, subtitle, control,
@@ -1928,6 +1946,28 @@ kbd {
 }
 
 @media (max-width: 560px) {
+  /* The hero's own button says the same, and the row has no room for a third control's text:
+     it was cut off at the screen's edge. */
+  .nav-right > .btn {
+    display: none;
+  }
+
+  .eyebrow {
+    text-align: left;
+  }
+
+  /* The footer's two blocks stack here; the desktop's 64px above and 72px below, and a 42ch
+     note that was only ever meant to sit beside the brand, left a screen of empty space. */
+  .foot {
+    gap: 16px;
+    padding-top: 36px;
+    padding-bottom: 40px;
+  }
+
+  .foot-note {
+    max-width: none;
+  }
+
   .copy {
     width: 100%;
   }
